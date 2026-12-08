@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f6f7fb">
+<title>Кодекс чемпионов ИИ — редакционный центр</title>
+<style>
+:root{
+  --bg:#f6f7fb;--surface:#fff;--surface2:#f1f3f9;--text:#1b2430;--muted:#6b7787;
+  --line:#e3e7ef;--accent:#7c5cff;--accent2:#00c2a8;--accentSoft:#efeaff;
+  --shadow:0 10px 30px rgba(35,45,80,.08);--glow:0 0 0 3px rgba(124,92,255,.18);
+}
+[data-theme=dark]{
+  --bg:#0e1420;--surface:#161f2e;--surface2:#1e293b;--text:#eef2f8;--muted:#9aa8ba;
+  --line:#2c3a4e;--accent:#9b7bff;--accent2:#2ee6c8;--accentSoft:#241f3d;
+  --shadow:0 14px 40px rgba(0,0,0,.35);--glow:0 0 0 3px rgba(155,123,255,.25);
+}
+*{box-sizing:border-box;transition:background-color .25s ease,color .25s ease,border-color .25s ease,box-shadow .25s ease,transform .18s ease}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{max-width:1500px;margin:auto;padding:26px}
+header{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:22px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.mark{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#fff;font-weight:900;font-size:23px;box-shadow:0 8px 22px rgba(124,92,255,.35)}
+.brand h1{font-size:19px;letter-spacing:.045em;margin:0}
+.brand p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.actions,.toolbar,.monthnav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--text);padding:10px 14px;border-radius:11px;font-weight:650}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px);box-shadow:0 6px 16px rgba(124,92,255,.18)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:0;color:#fff;box-shadow:0 6px 18px rgba(124,92,255,.35)}
+.btn.primary:hover{filter:brightness(1.07);transform:translateY(-2px)}
+.btn.small{padding:7px 10px;font-size:13px}
+.layout{display:grid;grid-template-columns:255px minmax(0,1fr);gap:18px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.panel:hover{box-shadow:0 16px 40px rgba(35,45,80,.12)}
+.sidebar{padding:17px;height:fit-content}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.sectionhead h2,.sectionhead h3{font-size:15px;margin:0}
+.editorlist{display:grid;gap:8px}
+.editor{width:100%;display:flex;align-items:center;gap:10px;padding:9px;border-radius:11px;border:1px solid transparent;background:var(--surface2);color:var(--text);text-align:left}
+.editor:hover{border-color:var(--accent);background:var(--accentSoft);transform:translateX(3px)}
+.editor.active{border-color:var(--accent);background:var(--accentSoft);box-shadow:var(--glow)}
+.avatar{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;flex:none;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.edname{font-weight:650;flex:1}
+.muted{color:var(--muted)}
+.count{font-size:12px;color:var(--muted)}
+.legend{border-top:1px solid var(--line);margin-top:17px;padding-top:14px}
+.legendrow{display:flex;align-items:center;gap:8px;margin:8px 0;color:var(--muted);font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%}
+.main{min-width:0}
+.calendarpanel{padding:18px}
+.monthnav h2{font-size:20px;margin:0;min-width:180px}
+.iconbtn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font-size:18px}
+.iconbtn:hover{border-color:var(--accent);color:var(--accent);transform:scale(1.05)}
+.toolbar{justify-content:space-between;margin-bottom:15px}
+.search{position:relative;flex:1;min-width:160px;max-width:320px}
+.search input{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--text);outline:none}
+.search input:focus{border-color:var(--accent);box-shadow:var(--glow)}
+.viewtoggle{display:flex;background:var(--surface2);padding:4px;border-radius:11px}
+.viewtoggle button{border:0;background:transparent;color:var(--muted);padding:7px 11px;border-radius:8px}
+.viewtoggle button.active{background:var(--surface);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-left:1px solid var(--line);border-top:1px solid var(--line);border-radius:12px;overflow:hidden}
+.weekday{text-align:center;padding:10px 5px;background:var(--surface2);color:var(--muted);font-size:12px;font-weight:700;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.day{min-height:122px;padding:8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surface);cursor:pointer;min-width:0}
+.day:hover{background:var(--surface2);box-shadow:inset 0 0 0 2px var(--accentSoft)}
+.day.dragover{background:var(--accentSoft);box-shadow:inset 0 0 0 2px var(--accent)}
+.day.outside{background:var(--surface2);color:#aab2b8}
+.day.wed{background:color-mix(in srgb,var(--accentSoft) 45%,var(--surface))}
+.daytop{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.daynum{font-size:13px;font-weight:700}
+.addhint{font-size:11px;color:var(--accent);opacity:0;font-weight:700}
+.day:hover .addhint{opacity:1}
+.postchip{display:block;width:100%;text-align:left;border:1px solid var(--line);border-left:4px solid var(--ec,var(--accent));background:var(--surface2);color:var(--text);padding:7px;border-radius:8px;margin:5px 0;font-size:11px;line-height:1.3;cursor:grab}
+.postchip:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 8px 18px rgba(35,45,80,.15);border-color:var(--ec,var(--accent))}
+.postchip.dragging{opacity:.4}
+.postchip strong{display:block;font-size:11px;margin-bottom:4px}
+.chipmeta{display:flex;justify-content:space-between;gap:4px;color:var(--muted);font-size:10px}
+.emptywed{font-size:10px;color:var(--muted);border:1px dashed var(--line);padding:6px;border-radius:7px;text-align:center}
+.listview{display:grid;gap:8px}
+.listrow{display:grid;grid-template-columns:110px minmax(0,1fr) 130px 145px;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--surface2);cursor:pointer}
+.listrow:hover{border-color:var(--accent);transform:translateX(3px);box-shadow:0 6px 16px rgba(35,45,80,.1)}
+.posttitle{font-weight:700}
+.tag{display:inline-block;border-radius:30px;padding:4px 8px;font-size:11px;background:var(--accentSoft);color:var(--text);white-space:nowrap;font-weight:650}
+.lower{display:grid;grid-template-columns:1.35fr .65fr;gap:18px;margin-top:18px}
+.ideas,.stats{padding:18px}
+.idea-list{display:flex;flex-wrap:wrap;gap:9px}
+.idea{border:1px solid var(--line);background:var(--surface2);border-radius:11px;padding:10px 12px;color:var(--text);text-align:left;max-width:100%}
+.idea:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 6px 16px rgba(124,92,255,.15)}
+.idea small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.statsgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.stat{padding:13px;border-radius:12px;background:linear-gradient(135deg,var(--surface2),var(--accentSoft))}
+.stat b{font-size:23px;display:block;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.stat span{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 16px}
+.tab{border:1px solid var(--line);background:var(--surface);color:var(--muted);padding:9px 13px;border-radius:10px}
+.tab:hover{border-color:var(--accent);color:var(--text);transform:translateY(-1px)}
+.tab.active{background:var(--accentSoft);border-color:var(--accent);color:var(--text);font-weight:700;box-shadow:var(--glow)}
+.page{display:none}
+.page.active{display:block;animation:fadeUp .35s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pagepanel{padding:19px}
+.pageintro{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.pageintro h2{margin:0;font-size:20px}
+.editorcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.editorcard{padding:15px;border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
+.editorcard:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(35,45,80,.12);border-color:var(--accent)}
+.editorcardhead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.editorcard h3{margin:0;font-size:15px}
+.editorcard p{margin:3px 0;color:var(--muted);font-size:12px}
+.historyitem{border-top:1px solid var(--line);padding:9px 0;font-size:13px}
+.historyitem:first-child{border:0}
+.historyitem small{display:block;color:var(--muted);margin-top:3px}
+.overlay{position:fixed;inset:0;background:#0c1420a8;display:none;align-items:center;justify-content:center;padding:18px;z-index:10;backdrop-filter:blur(3px)}
+.overlay.show{display:flex;animation:fadeIn .2s ease both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{width:min(560px,100%);max-height:90vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 25px 80px rgba(0,0,0,.28);animation:popIn .25s ease both}
+@keyframes popIn{from{opacity:0;transform:scale(.96) translateY(10px)}to{opacity:1;transform:none}}
+.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.modalhead h2{font-size:19px;margin:0}
+.close{border:0;background:var(--surface2);color:var(--text);border-radius:9px;width:34px;height:34px;font-size:20px}
+.close:hover{background:var(--accentSoft);color:var(--accent)}
+.field{display:grid;gap:6px;margin:12px 0}
+.field label{font-size:12px;color:var(--muted);font-weight:700}
+.field input,.field select,.field textarea{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--text);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:var(--glow)}
+.field textarea{min-height:85px;resize:vertical}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modalactions{display:flex;justify-content:space-between;gap:8px;margin-top:17px}
+.modalactions .right{display:flex;gap:8px}
+.colorinput{width:100%;height:39px;padding:3px!important}
+.hint{font-size:12px;color:var(--muted);margin:10px 0}
+.emptymsg{padding:24px;text-align:center;color:var(--muted)}
+#saveStatus{font-size:12px;color:var(--muted);align-self:center}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{order:2}.lower{grid-template-columns:1fr}.day{min-height:105px}.listrow{grid-template-columns:90px 1fr}.listrow>*:nth-child(n+3){grid-column:2}}
+@media(max-width:600px){.app{padding:13px}header{flex-direction:column;align-items:flex-start}.brand h1{font-size:16px}.calendarpanel{padding:10px}.day{min-height:88px;padding:5px}.weekday{font-size:10px;padding:8px 2px}.postchip{padding:5px;font-size:9px}.postchip strong{font-size:9px}.chipmeta{font-size:8px}.emptywed{font-size:8px;padding:4px}.monthnav h2{min-width:auto;font-size:17px}.toolbar{align-items:flex-start}.formgrid{grid-template-columns:1fr}.actions{width:100%}.actions .btn{flex:1}.listrow{grid-template-columns:1fr}.listrow>*:nth-child(n+3){grid-column:auto}.search{max-width:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand"><div class="mark">К</div><div><h1>КОДЕКС ЧЕМПИОНОВ ИИ</h1><p>Редакционный центр · контент и команда</p></div></div>
+  <div class="actions">
+    <span id="saveStatus"></span>
+    <button class="btn" id="themeBtn">☾ Тёмная тема</button>
+    <button class="btn" id="exportBtn">↓ Экспорт</button>
+    <button class="btn" id="importBtn">↑ Импорт</button>
+    <button class="btn primary" id="newPostBtn">＋ Новый пост</button>
+  </div>
+</header>
+<div class="tabs">
+ <button class="tab active" data-page="calendarPage">▦ Календарь</button>
+ <button class="tab" data-page="editorsPage">♙ Редакторы</button>
+ <button class="tab" data-page="ideasPage">✧ Банк тем</button>
+ <button class="tab" data-page="allPostsPage">☷ Все публикации</button>
+</div>
+<section class="page active" id="calendarPage">
+<div class="layout">
+ <aside class="panel sidebar">
+  <div class="sectionhead"><h2>Команда редакции</h2><button class="btn small" id="addEditorBtn">＋</button></div>
+  <div class="editorlist" id="editorList"></div>
+  <div class="legend"><div class="sectionhead"><h3>Статусы публикаций</h3></div><div id="statusLegend"></div></div>
+  <p class="hint">Нажми на редактора, чтобы отфильтровать календарь. Повторный клик сбросит фильтр. Посты можно перетаскивать между днями.</p>
+ </aside>
+ <main class="main">
+  <div class="panel calendarpanel">
+   <div class="toolbar">
+    <div class="monthnav"><button class="iconbtn" id="prevMonth">‹</button><h2 id="monthTitle"></h2><button class="iconbtn" id="nextMonth">›</button><button class="btn small" id="todayBtn">Сегодня</button></div>
+    <div class="search"><input type="search" id="searchInput" placeholder="Поиск по постам и темам…"></div>
+    <div class="viewtoggle"><button class="active" data-view="calendar">Календарь</button><button data-view="list">Список</button></div>
+   </div>
+   <div id="calendarView" class="calendar"></div><div id="listView" class="listview" hidden></div>
+  </div>
+ </main>
+</div>
+<div class="lower">
+ <section class="panel ideas"><div class="sectionhead"><div><h2>Банк свободных тем</h2><div class="muted" style="font-size:12px;margin-top:3px">Идеи, которые ещё не назначены на дату</div></div><button class="btn primary small" id="addIdeaBtn">＋ Добавить тему</button></div><div class="idea-list" id="ideaPreview"></div></section>
+ <section class="panel stats"><div class="sectionhead"><h2>Сводка месяца</h2></div><div class="statsgrid" id="statsGrid"></div></section>
+</div>
+</section>
+
+<section class="page" id="editorsPage"><div class="panel pagepanel"><div class="pageintro"><div><h2>Редакторы</h2><p class="muted">Профили и история публикаций каждого участника</p></div><button class="btn primary" id="addEditorBtn2">＋ Добавить редактора</button></div><div class="editorcards" id="editorCards"></div></div></section>
+<section class="page" id="ideasPage"><div class="panel pagepanel"><div class="pageintro"><div><h2>Банк тем</h2><p class="muted">Свободные идеи, которые можно превратить в публикацию</p></div><button class="btn primary" id="addIdeaBtn2">＋ Добавить тему</button></div><div class="idea-list" id="ideaFull"></div></div></section>
+<section class="page" id="allPostsPage"><div class="panel pagepanel"><div class="pageintro"><div><h2>Все публикации</h2><p class="muted">Общий список постов с датами, редакторами и статусами</p></div><button class="btn primary" id="newPostBtn2">＋ Новый пост</button></div><div id="allPostsList" class="listview"></div></div></section>
+</div>
+
+<div class="overlay" id="modalOverlay"><div class="modal"><div class="modalhead"><h2 id="modalTitle">Новый пост</h2><button class="close" id="closeModal">×</button></div><div id="modalBody"></div></div></div>
+<input type="file" id="importFile" accept="application/json" hidden>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+/* ====== НАСТРОЙКИ SUPABASE ====== */
+const SUPABASE_URL = 'https://yasezssvwrfechiugxsy.supabase.co/rest/v1/';
+const SUPABASE_ANON_KEY = 'sb_publishable_TpaDVrPnwjfHpomY6E_gWA_Z1HChLlEY';
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const STATUSES=['Назначен','В работе','На согласовании','Готов к публикации','Опубликован'];
+const STATUS_COLORS={'Назначен':'#8b9aaa','В работе':'#3b82f6','На согласовании':'#f59e0b','Готов к публикации':'#10b981','Опубликован':'#6366f1'};
+const PALETTE=['#ff7a59','#3b82f6','#10b981','#a855f7','#ec4899','#6366f1','#f59e0b','#14b8a6'];
+const DEFAULT={editors:[{id:'e1',name:'Анна',color:'#ff7a59'},{id:'e2',name:'Иван',color:'#3b82f6'},{id:'e3',name:'Мария',color:'#10b981'},{id:'e4',name:'Дмитрий',color:'#a855f7'}],posts:[{id:'p1',title:'Тренды ИИ: что важно знать',date:'2026-11-25',editorId:'e1',status:'Опубликован',notes:'Подготовить обзор главных новостей и практических применений.'},{id:'p2',title:'Как ИИ меняет работу команды',date:'2026-12-02',editorId:'e2',status:'На согласовании',notes:''},{id:'p3',title:'5 инструментов для продуктивности',date:'2026-12-09',editorId:'e3',status:'В работе',notes:''},{id:'p4',title:'Разбор кейса: автоматизация',date:'2026-12-16',editorId:'e4',status:'Назначен',notes:''}],ideas:[{id:'i1',title:'Мифы об искусственном интеллекте',notes:'Разобрать популярные заблуждения'},{id:'i2',title:'Промпты для повседневных задач',notes:''},{id:'i3',title:'ИИ и безопасность данных',notes:''},{id:'i4',title:'Истории внедрения ИИ в бизнесе',notes:''}]};
+
+let data=structuredClone(DEFAULT);
+let current=new Date(),selectedEditor=null,currentView='calendar',searchQuery='';
+let cloudRowId=null;
+let isLoaded=false;
+
+/* ====== SUPABASE: загрузка и сохранение ====== */
+function setStatus(txt){const el=document.getElementById('saveStatus');if(el)el.textContent=txt||''}
+
+async function loadFromSupabase(){
+  try{
+    setStatus('Загрузка…');
+    const {data:rows,error}=await supabase.from('calendar_data').select('id,content').order('id',{ascending:true}).limit(1);
+    if(error)throw error;
+    if(rows&&rows.length){
+      cloudRowId=rows[0].id;
+      if(rows[0].content&&rows[0].content.editors)data=rows[0].content;
+    }else{
+      // Первый запуск — засеваем дефолтными данными
+      const {data:ins,error:insErr}=await supabase.from('calendar_data').insert({content:data}).select('id').single();
+      if(insErr)throw insErr;
+      cloudRowId=ins.id;
+    }
+    setStatus('Синхронизировано с облаком');
+  }catch(e){
+    console.error('Supabase load error:',e);
+    setStatus('⚠ Ошибка загрузки — локальные данные');
+  }finally{
+    isLoaded=true;
+  }
+}
+
+async function saveToSupabase(){
+  try{
+    setStatus('Сохранение…');
+    if(cloudRowId){
+      const {error}=await supabase.from('calendar_data').update({content:data,updated_at:new Date().toISOString()}).eq('id',cloudRowId);
+      if(error)throw error;
+    }else{
+      const {data:ins,error}=await supabase.from('calendar_data').insert({content:data}).select('id').single();
+      if(error)throw error;
+      cloudRowId=ins.id;
+    }
+    setStatus('Сохранено ✓');
+  }catch(e){
+    console.error('Supabase save error:',e);
+    setStatus('⚠ Не сохранено онлайн');
+    // Резервно кладём в localStorage, чтобы не потерять
+    try{localStorage.setItem('kodeksBackup',JSON.stringify(data))}catch(_){}
+  }
+}
+
+function save(){renderAll();saveToSupabase()}
+
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function initials(n){return n.trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()}
+function editor(id){return data.editors.find(e=>e.id===id)}
+function fmtDate(s){if(!s)return '';let [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'})}
+function postsFor(date){return data.posts.filter(p=>p.date===date&&(!selectedEditor||p.editorId===selectedEditor)&&matchesSearch(p))}
+function matchesSearch(p){if(!searchQuery)return true;let q=searchQuery.toLowerCase();return (p.title||'').toLowerCase().includes(q)||(p.notes||'').toLowerCase().includes(q)}
+function statusTag(s){return `<span class="tag" style="border:1px solid ${STATUS_COLORS[s]}55">${esc(s)}</span>`}
+
+function renderEditors(){
+  let list=document.getElementById('editorList');
+  list.innerHTML=data.editors.map(e=>`<button class="editor ${selectedEditor===e.id?'active':''}" data-filter="${e.id}"><span class="avatar" style="background:${e.color}">${esc(initials(e.name))}</span><span class="edname">${esc(e.name)}</span><span class="count">${data.posts.filter(p=>p.editorId===e.id).length}</span></button>`).join('')||'<div class="emptymsg">Добавь первого редактора</div>';
+  document.getElementById('statusLegend').innerHTML=STATUSES.map(s=>`<div class="legendrow"><span class="dot" style="background:${STATUS_COLORS[s]}"></span>${s}</div>`).join('');
+  document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{selectedEditor=selectedEditor===b.dataset.filter?null:b.dataset.filter;renderAll()});
+  document.getElementById('editorCards').innerHTML=data.editors.map(e=>{
+    let ps=data.posts.filter(p=>p.editorId===e.id).sort((a,b)=>b.date.localeCompare(a.date));
+    return `<article class="editorcard"><div class="editorcardhead"><span class="avatar" style="background:${e.color};width:42px;height:42px">${esc(initials(e.name))}</span><div style="flex:1"><h3>${esc(e.name)}</h3><p>${ps.length} публикаций</p></div><button class="btn small" data-edit-editor="${e.id}">Настроить</button></div>${ps.length?ps.map(p=>`<div class="historyitem"><b>${esc(p.title)}</b><small>${fmtDate(p.date)} · ${esc(p.status)}</small></div>`).join(''):'<div class="empty">Пока нет публикаций</div>'}</article>`}).join('')||'<div class="emptymsg">Редакторов пока нет</div>';
+  document.querySelectorAll('[data-edit-editor]').forEach(b=>b.onclick=()=>openEditor(b.dataset.editEditor));
+}
+
+function renderCalendar(){
+  let y=current.getFullYear(),m=current.getMonth();
+  document.getElementById('monthTitle').textContent=new Date(y,m,1).toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
+  let first=new Date(y,m,1),start=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate();
+  let total=Math.ceil((start+days)/7)*7;
+  let html=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'].map(x=>`<div class="weekday">${x}</div>`).join('');
+  for(let i=0;i<total;i++){
+    let dayNum=i-start+1,dt=new Date(y,m,dayNum),outside=dayNum<1||dayNum>days;
+    let date=`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+    let dayPosts=postsFor(date),wed=dt.getDay()===3;
+    html+=`<div class="day ${outside?'outside':''} ${wed?'wed':''}" data-date="${date}" role="button" tabindex="0">
+      <div class="daytop"><span class="daynum">${dt.getDate()}</span><span class="addhint">＋ пост</span></div>
+      ${dayPosts.map(p=>{let e=editor(p.editorId);return `<button class="postchip" draggable="true" data-post="${p.id}" style="--ec:${e?.color||'#7c5cff'}"><strong>${esc(p.title)}</strong><div class="chipmeta"><span>${esc(e?.name||'Без редактора')}</span><span style="color:${STATUS_COLORS[p.status]}">${esc(p.status)}</span></div></button>`}).join('')}
+      ${wed&&!dayPosts.length?'<div class="emptywed">Среда · слот публикации</div>':''}
+    </div>`;
+  }
+  let cal=document.getElementById('calendarView');
+  cal.innerHTML=html;
+  cal.querySelectorAll('.day').forEach(el=>{
+    el.addEventListener('click',ev=>{if(!ev.target.closest('[data-post]'))openPost(null,el.dataset.date)});
+    el.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.target.closest('[data-post]'))openPost(null,el.dataset.date)});
+    el.addEventListener('dragover',ev=>{ev.preventDefault();el.classList.add('dragover')});
+    el.addEventListener('dragleave',()=>el.classList.remove('dragover'));
+    el.addEventListener('drop',ev=>{
+      ev.preventDefault();el.classList.remove('dragover');
+      let id=ev.dataTransfer.getData('text/plain');
+      let p=data.posts.find(x=>x.id===id);
+      if(p&&p.date!==el.dataset.date){p.date=el.dataset.date;save()}
+    });
+  });
+  cal.querySelectorAll('[data-post]').forEach(b=>{
+    b.addEventListener('click',ev=>{ev.stopPropagation();openPost(b.dataset.post)});
+    b.addEventListener('dragstart',ev=>{ev.dataTransfer.setData('text/plain',b.dataset.post);b.classList.add('dragging')});
+    b.addEventListener('dragend',()=>b.classList.remove('dragging'));
+  });
+}
+
+function makePostRow(p){
+  let e=editor(p.editorId);
+  return `<div class="listrow" data-post="${p.id}"><div class="muted">${fmtDate(p.date)}</div><div><div class="posttitle">${esc(p.title)}</div><small class="muted">${esc(p.notes||'Без описания')}</small></div><div style="display:flex;align-items:center;gap:7px"><span class="dot" style="background:${e?.color||'#aaa'}"></span>${esc(e?.name||'Не назначен')}</div><div>${statusTag(p.status)}</div></div>`;
+}
+
+function renderLists(){
+  let ps=data.posts.filter(p=>{let [y,m]=p.date.split('-').map(Number);return y===current.getFullYear()&&m===current.getMonth()+1&&(!selectedEditor||p.editorId===selectedEditor)&&matchesSearch(p)}).sort((a,b)=>a.date.localeCompare(b.date));
+  document.getElementById('listView').innerHTML=ps.map(makePostRow).join('')||'<div class="emptymsg">На этот месяц публикаций нет</div>';
+  document.getElementById('allPostsList').innerHTML=[...data.posts].filter(matchesSearch).sort((a,b)=>b.date.localeCompare(a.date)).map(makePostRow).join('')||'<div class="emptymsg">Публикаций пока нет</div>';
+  document.querySelectorAll('.listrow[data-post]').forEach(el=>el.onclick=()=>openPost(el.dataset.post));
+}
+
+function renderIdeas(){
+  let html=data.ideas.filter(i=>!searchQuery||(i.title||'').toLowerCase().includes(searchQuery.toLowerCase())).map(i=>`<button class="idea" data-idea="${i.id}"><b>✧ ${esc(i.title)}</b><small>${esc(i.notes||'Свободная тема · нажми, чтобы назначить дату')}</small></button>`).join('')||'<div class="empty">Банк тем пуст</div>';
+  document.getElementById('ideaPreview').innerHTML=html;
+  document.getElementById('ideaFull').innerHTML=html;
+  document.querySelectorAll('[data-idea]').forEach(b=>b.onclick=()=>openIdea(b.dataset.idea));
+}
+
+function renderStats(){
+  let y=current.getFullYear(),m=current.getMonth();
+  let ps=data.posts.filter(p=>{let d=new Date(p.date+'T00:00:00');return d.getFullYear()===y&&d.getMonth()===m});
+  document.getElementById('statsGrid').innerHTML=`<div class="stat"><b>${ps.length}</b><span>Всего постов</span></div><div class="stat"><b>${ps.filter(p=>p.status==='Опубликован').length}</b><span>Опубликовано</span></div><div class="stat"><b>${ps.filter(p=>p.status==='На согласовании').length}</b><span>На согласовании</span></div><div class="stat"><b>${data.ideas.length}</b><span>Свободных тем</span></div>`;
+}
+
+function renderAll(){
+  renderEditors();renderCalendar();renderLists();renderIdeas();renderStats();
+  document.getElementById('calendarView').hidden=currentView!=='calendar';
+  document.getElementById('listView').hidden=currentView!=='list';
+  document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===currentView));
+}
+
+function switchPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.page===id))}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>switchPage(t.dataset.page));
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{currentView=b.dataset.view;renderAll()});
+document.getElementById('searchInput').addEventListener('input',e=>{searchQuery=e.target.value.trim();renderAll()});
+document.getElementById('prevMonth').onclick=()=>{current.setDate(1);current.setMonth(current.getMonth()-1);renderAll()};
+document.getElementById('nextMonth').onclick=()=>{current.setDate(1);current.setMonth(current.getMonth()+1);renderAll()};
+document.getElementById('todayBtn').onclick=()=>{current=new Date();renderAll()};
+
+const overlay=document.getElementById('modalOverlay');
+function closeModal(){overlay.classList.remove('show')}
+document.getElementById('closeModal').onclick=closeModal;
+overlay.addEventListener('click',e=>{if(e.target===overlay)closeModal()});
+function showModal(title,body){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=body;overlay.classList.add('show')}
+
+function openPost(id=null,date=''){
+  let p=id?data.posts.find(x=>x.id===id):null;
+  let editorOpts=data.editors.map(e=>`<option value="${e.id}" ${p?.editorId===e.id?'selected':''}>${esc(e.name)}</option>`).join('');
+  showModal(p?'Редактировать публикацию':'Новая публикация',`
+  <form id="postForm">
+    <div class="field"><label>ТЕМА / НАЗВАНИЕ ПОСТА</label><input name="title" required maxlength="140" placeholder="Например, 5 способов использовать ИИ" value="${esc(p?.title||'')}"></div>
+    <div class="formgrid">
+      <div class="field"><label>ДАТА ПУБЛИКАЦИИ</label><input type="date" name="date" required value="${p?.date||date||''}"></div>
+      <div class="field"><label>ОТВЕТСТВЕННЫЙ РЕДАКТОР</label><select name="editorId"><option value="">Не назначен</option>${editorOpts}</select></div>
+    </div>
+    <div class="field"><label>СТАТУС</label><select name="status">${STATUSES.map(s=>`<option ${p?.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+    <div class="field"><label>ЗАМЕТКИ / ТЗ</label><textarea name="notes" placeholder="Что важно учесть при подготовке...">${esc(p?.notes||'')}</textarea></div>
+    <p class="hint">Публикации по средам выделяются, но можно выбрать любую дату.</p>
+    <div class="modalactions">${p?'<button type="button" class="btn" id="deletePost">Удалить</button>':'<span></span>'}<div class="right"><button type="button" class="btn" id="cancelForm">Отмена</button><button class="btn primary">Сохранить</button></div></div>
+  </form>`);
+  document.getElementById('cancelForm').onclick=closeModal;
+  document.getElementById('postForm').onsubmit=e=>{
+    e.preventDefault();
+    let f=new FormData(e.target);
+    let obj={id:p?.id||crypto.randomUUID(),title:f.get('title').trim(),date:f.get('date'),editorId:f.get('editorId'),status:f.get('status'),notes:f.get('notes').trim()};
+    if(p)data.posts=data.posts.map(x=>x.id===p.id?obj:x);else data.posts.push(obj);
+    let d=new Date(obj.date+'T00:00:00');current=new Date(d.getFullYear(),d.getMonth(),1);
+    closeModal();save();
+  };
+  if(p)document.getElementById('deletePost').onclick=()=>{if(confirm('Удалить эту публикацию?')){data.posts=data.posts.filter(x=>x.id!==p.id);closeModal();save()}};
+}
+
+function openIdea(id=null){
+  let idea=id?data.ideas.find(x=>x.id===id):null;
+  showModal(idea?'Редактировать тему':'Новая свободная тема',`
+  <form id="ideaForm">
+    <div class="field"><label>ТЕМА</label><input name="title" required value="${esc(idea?.title||'')}" placeholder="Название идеи"></div>
+    <div class="field"><label>КОММЕНТАРИЙ</label><textarea name="notes" placeholder="Контекст, ссылки, мысли...">${esc(idea?.notes||'')}</textarea></div>
+    <div class="modalactions">${idea?'<button type="button" class="btn" id="deleteIdea">Удалить</button>':'<span></span>'}<div class="right"><button type="button" class="btn" id="ideaCancel">Отмена</button><button class="btn primary">Сохранить</button></div></div>
+  </form>
+  ${idea?'<button class="btn primary" style="width:100%;margin-top:10px" id="scheduleIdea">＋ Перенести в календарь</button>':''}`);
+  document.getElementById('ideaCancel').onclick=closeModal;
+  document.getElementById('ideaForm').onsubmit=e=>{
+    e.preventDefault();
+    let f=new FormData(e.target);
+    let obj={id:idea?.id||crypto.randomUUID(),title:f.get('title').trim(),notes:f.get('notes').trim()};
+    if(idea)data.ideas=data.ideas.map(x=>x.id===idea.id?obj:x);else data.ideas.push(obj);
+    closeModal();save();
+  };
+  if(idea){
+    document.getElementById('deleteIdea').onclick=()=>{if(confirm('Удалить тему из банка?')){data.ideas=data.ideas.filter(x=>x.id!==idea.id);closeModal();save()}};
+    document.getElementById('scheduleIdea').onclick=()=>{
+      let copy={...idea};
+      data.ideas=data.ideas.filter(x=>x.id!==idea.id);
+      closeModal();
+      openPost(null,'');
+      setTimeout(()=>{
+        let input=document.querySelector('#postForm input[name=title]');
+        if(input)input.value=copy.title;
+        let notes=document.querySelector('#postForm textarea[name=notes]');
+        if(notes)notes.value=copy.notes||'';
+        save();
+      },0);
+    };
+  }
+}
+
+function openEditor(id=null){
+  let e=id?editor(id):null;
+  showModal(e?'Настройки редактора':'Новый редактор',`
+  <form id="editorForm">
+    <div class="field"><label>ИМЯ РЕДАКТОРА</label><input name="name" required value="${esc(e?.name||'')}" placeholder="Имя"></div>
+    <div class="field"><label>ПЕРСОНАЛЬНЫЙ ЦВЕТ</label><input class="colorinput" type="color" name="color" value="${e?.color||PALETTE[data.editors.length%PALETTE.length]}"></div>
+    <p class="hint">Этот цвет будет отмечать редактора в календаре и списках.</p>
+    <div class="modalactions">${e?'<button type="button" class="btn" id="deleteEditor">Удалить</button>':'<span></span>'}<div class="right"><button type="button" class="btn" id="editorCancel">Отмена</button><button class="btn primary">Сохранить</button></div></div>
+  </form>`);
+  document.getElementById('editorCancel').onclick=closeModal;
+  document.getElementById('editorForm').onsubmit=ev=>{
+    ev.preventDefault();
+    let f=new FormData(ev.target);
+    let obj={id:e?.id||crypto.randomUUID(),name:f.get('name').trim(),color:f.get('color')};
+    if(e)data.editors=data.editors.map(x=>x.id===e.id?obj:x);else data.editors.push(obj);
+    closeModal();save();
+  };
+  if(e)document.getElementById('deleteEditor').onclick=()=>{
+    if(data.posts.some(p=>p.editorId===e.id)){alert('Нельзя удалить редактора, пока за ним закреплены публикации. Сначала переназначь их.');return}
+    if(confirm('Удалить редактора?')){data.editors=data.editors.filter(x=>x.id!==e.id);if(selectedEditor===e.id)selectedEditor=null;closeModal();save()}
+  };
+}
+
+document.getElementById('newPostBtn').onclick=document.getElementById('newPostBtn2').onclick=()=>openPost();
+document.getElementById('addIdeaBtn').onclick=document.getElementById('addIdeaBtn2').onclick=()=>openIdea();
+document.getElementById('addEditorBtn').onclick=document.getElementById('addEditorBtn2').onclick=()=>openEditor();
+
+const themeBtn=document.getElementById('themeBtn');
+function setTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem('kodeksTheme',t);themeBtn.textContent=t==='dark'?'☀ Светлая тема':'☾ Тёмная тема'}
+setTheme(localStorage.getItem('kodeksTheme')||'light');
+themeBtn.onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+
+document.getElementById('exportBtn').onclick=()=>{
+  let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  let url=URL.createObjectURL(blob);
+  let a=document.createElement('a');a.href=url;a.download='kodeks-content-plan.json';a.click();
+  URL.revokeObjectURL(url);
+};
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').onchange=e=>{
+  let file=e.target.files[0];if(!file)return;
+  let r=new FileReader();
+  r.onload=()=>{
+    try{
+      let x=JSON.parse(r.result);
+      if(!x.editors||!x.posts||!x.ideas)throw Error();
+      data=x;save();alert('Данные импортированы');
+    }catch(err){alert('Не удалось прочитать файл')}
+  };
+  r.readAsText(file);
+};
+
+/* ====== Старт ====== */
+(async()=>{
+  // локальный бэкап, если онлайн недоступен
+  try{
+    const backup=localStorage.getItem('kodeksBackup');
+    if(backup&&!isLoaded){/* просто держим на случай ошибки */}
+  }catch(_){}
+  await loadFromSupabase();
+  renderAll();
+})();
+</script>
+</body>
+</html>
